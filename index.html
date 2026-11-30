@@ -3,59 +3,65 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#0a0a1f">
-<title>Кристальный кликер</title>
+<meta name="theme-color" content="#1a0505">
+<title>Кликер Эль Примо</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; overflow-x: hidden; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
     background:
-      radial-gradient(ellipse at 50% -20%, #2a1a5e 0%, transparent 50%),
-      radial-gradient(ellipse at 50% 120%, #1a1a3e 0%, transparent 60%),
-      #050510;
+      radial-gradient(ellipse at 50% -20%, #5e1a1a 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 120%, #3e1a1a 0%, transparent 60%),
+      #100505;
     color: #fff; min-height: 100vh;
     user-select: none; -webkit-user-select: none;
     display: flex; justify-content: center;
   }
   .app { width: 100%; max-width: 480px; padding: 24px 20px 40px; display: flex; flex-direction: column; gap: 20px; min-height: 100vh; }
 
-  .top { text-align: center; padding-top: 8px; }
-  .label { font-size: 11px; font-weight: 700; letter-spacing: 3px; color: rgba(167,139,250,.7); margin-bottom: 8px; }
+  .top { text-align: center; padding-top: 8px; position: relative; }
+  .label { font-size: 12px; font-weight: 800; letter-spacing: 3px; color: rgba(255, 215, 0, 0.8); margin-bottom: 8px; text-transform: uppercase; }
   .score {
     font-size: 52px; font-weight: 800; letter-spacing: -1.5px; line-height: 1.05;
-    background: linear-gradient(180deg, #fff 0%, #a78bfa 100%);
+    background: linear-gradient(180deg, #fff 0%, #ffd700 100%);
     -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-    text-shadow: 0 0 40px rgba(167,139,250,.3);
+    text-shadow: 0 0 40px rgba(255, 215, 0, 0.3);
     font-variant-numeric: tabular-nums;
   }
-  .per-sec { font-size: 14px; font-weight: 500; color: rgba(167,139,250,.8); margin-top: 4px; }
+  .per-sec { font-size: 14px; font-weight: 500; color: rgba(255, 215, 0, 0.8); margin-top: 4px; }
+  
+  .sound-toggle {
+    position: absolute; right: 0; top: 0; background: rgba(75,27,27,.6); border: 1px solid rgba(255,0,0,.3);
+    border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
+    font-size: 16px; cursor: pointer; color: #fff; transition: all .2s;
+  }
 
   .stage { position: relative; height: 260px; display: flex; align-items: center; justify-content: center; margin: 8px 0; }
   .glow {
     position: absolute; width: 260px; height: 260px; border-radius: 50%;
-    background: radial-gradient(circle, rgba(139,92,246,.45) 0%, transparent 70%);
-    filter: blur(20px); animation: glowPulse 3s ease-in-out infinite; pointer-events: none;
+    background: radial-gradient(circle, rgba(255,0,0,.45) 0%, transparent 70%);
+    filter: blur(20px); animation: glowPulse 2s ease-in-out infinite; pointer-events: none;
   }
   @keyframes glowPulse { 0%,100% { transform: scale(1); opacity: .6; } 50% { transform: scale(1.15); opacity: 1; } }
 
   .orb {
     position: relative; width: 200px; height: 200px; border-radius: 50%; border: none;
     cursor: pointer; touch-action: manipulation; z-index: 1; overflow: hidden;
-    background: radial-gradient(circle at 30% 25%, #c4b5fd 0%, #a78bfa 20%, #7c3aed 50%, #4c1d95 80%, #2e1065 100%);
+    background: radial-gradient(circle at 30% 25%, #ff6b6b 0%, #e60000 40%, #8b0000 80%, #4a0000 100%);
     box-shadow:
-      0 0 60px rgba(139,92,246,.7),
-      0 0 120px rgba(139,92,246,.4),
+      0 0 60px rgba(255, 0, 0, .6),
+      0 0 120px rgba(255, 0, 0, .3),
       inset 0 0 40px rgba(255,255,255,.15),
-      inset 0 -20px 40px rgba(0,0,0,.3);
+      inset 0 -20px 40px rgba(0,0,0,.4);
     transition: transform .08s ease-out;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 90px; /* Размер перчатки */
   }
   .orb::before {
     content: ''; position: absolute; inset: 0; border-radius: 50%;
-    background:
-      radial-gradient(circle at 30% 25%, rgba(255,255,255,.6) 0%, transparent 30%),
-      conic-gradient(from 0deg, transparent 0%, rgba(255,255,255,.18) 25%, transparent 50%, rgba(255,255,255,.1) 75%, transparent 100%);
-    animation: spin 8s linear infinite; mix-blend-mode: overlay;
+    background: conic-gradient(from 0deg, transparent 0%, rgba(255,255,255,.1) 25%, transparent 50%, rgba(255,255,255,.1) 75%, transparent 100%);
+    animation: spin 6s linear infinite; mix-blend-mode: overlay;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
   .orb:active { transform: scale(.9); }
@@ -64,71 +70,70 @@
 
   .particles { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
   .float-text {
-    position: absolute; color: #c4b5fd; font-weight: 800; font-size: 24px;
+    position: absolute; color: #ffd700; font-weight: 800; font-size: 26px;
     pointer-events: none; animation: floatUp .8s ease-out forwards;
-    text-shadow: 0 0 20px rgba(167,139,250,.8);
+    text-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
     transform: translate(-50%, -50%); white-space: nowrap;
   }
   @keyframes floatUp {
     0% { opacity: 1; transform: translate(-50%,-50%) scale(1); }
-    100% { opacity: 0; transform: translate(-50%,-150%) scale(1.3); }
+    100% { opacity: 0; transform: translate(-50%,-150%) scale(1.4); }
   }
 
   .shop {
-    background: rgba(30,27,75,.4); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(139,92,246,.2); border-radius: 20px; padding: 16px;
+    background: rgba(50, 20, 20, 0.4); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 0, 0, 0.2); border-radius: 20px; padding: 16px;
     display: flex; flex-direction: column; gap: 10px;
   }
   .shop-header {
     display: flex; justify-content: space-between; align-items: center;
-    font-size: 11px; font-weight: 700; letter-spacing: 2px; color: rgba(167,139,250,.8); padding: 0 4px;
+    font-size: 11px; font-weight: 700; letter-spacing: 2px; color: rgba(255, 215, 0, 0.8); padding: 0 4px;
   }
   .reset {
-    background: none; border: 1px solid rgba(139,92,246,.3); color: rgba(167,139,250,.7);
+    background: none; border: 1px solid rgba(255, 0, 0, 0.3); color: rgba(255, 0, 0, 0.8);
     border-radius: 8px; padding: 4px 10px; font-size: 14px; cursor: pointer; transition: all .2s;
   }
-  .reset:hover { background: rgba(139,92,246,.2); color: #fff; }
 
   .upgrade-list { display: flex; flex-direction: column; gap: 8px; }
   .upgrade {
     display: flex; align-items: center; gap: 12px; cursor: pointer; transition: all .2s;
-    background: rgba(15,13,40,.6); border: 1px solid rgba(139,92,246,.15);
+    background: rgba(30, 10, 10, 0.6); border: 1px solid rgba(255, 0, 0, 0.15);
     border-radius: 14px; padding: 12px 14px;
   }
   .upgrade.affordable { border-color: rgba(74,222,128,.35); }
-  .upgrade.affordable:hover { background: rgba(30,27,75,.85); border-color: rgba(74,222,128,.6); }
   .upgrade.locked { opacity: .4; cursor: not-allowed; }
   .upgrade-icon {
     font-size: 22px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
-    background: rgba(139,92,246,.15); border-radius: 10px; flex-shrink: 0;
+    background: rgba(255, 0, 0, 0.15); border-radius: 10px; flex-shrink: 0;
   }
   .upgrade-info { flex: 1; min-width: 0; }
   .upgrade-name { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
-  .upgrade-level { font-size: 10px; color: rgba(167,139,250,.5); margin-left: 4px; font-weight: 500; }
-  .upgrade-desc { font-size: 11px; color: rgba(167,139,250,.7); }
+  .upgrade-level { font-size: 10px; color: rgba(255, 215, 0, 0.5); margin-left: 4px; font-weight: 500; }
+  .upgrade-desc { font-size: 11px; color: rgba(255, 215, 0, 0.7); }
   .upgrade-cost { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; flex-shrink: 0; }
-  .cost-value { font-size: 14px; font-weight: 700; color: #c4b5fd; font-variant-numeric: tabular-nums; }
+  .cost-value { font-size: 14px; font-weight: 700; color: #ffd700; font-variant-numeric: tabular-nums; }
   .upgrade.affordable .cost-value { color: #4ade80; }
-  .cost-label { font-size: 10px; color: rgba(167,139,250,.5); }
+  .cost-label { font-size: 10px; color: rgba(255, 215, 0, 0.5); }
 </style>
 </head>
 <body>
   <div class="app">
     <header class="top">
-      <div class="label">КРИСТАЛЛЫ</div>
+      <div class="label">ЭНЕРГИЯ ЭЛЬ ПРИМО</div>
       <div class="score" id="score">0</div>
       <div class="per-sec" id="perSec">+0 / сек</div>
+      <button class="sound-toggle" id="soundToggle" title="Звук">🔊</button>
     </header>
 
     <div class="stage">
       <div class="glow"></div>
-      <button class="orb" id="orb" aria-label="Клик"></button>
+      <button class="orb" id="orb" aria-label="Клик">🥊</button>
       <div class="particles" id="particles"></div>
     </div>
 
     <section class="shop">
       <div class="shop-header">
-        <span>УЛУЧШЕНИЯ</span>
+        <span>ТРЕНИРОВКИ</span>
         <button class="reset" id="reset" title="Сбросить прогресс">↻</button>
       </div>
       <div class="upgrade-list" id="upgradeList"></div>
@@ -136,17 +141,17 @@
   </div>
 
 <script>
-  const SAVE_KEY = 'crystal-clicker-save-v1';
+  const SAVE_KEY = 'el-primo-clicker-save-v1';
 
   const upgradeDefs = [
-    { id: 'clickPower',   name: 'Сила клика',   icon: '👆', desc: '+1 к клику',          baseCost: 10,   growth: 1.15, apply: s => { s.clickPower += 1; } },
-    { id: 'autoClicker',  name: 'Дрон-кликер',  icon: '🤖', desc: '+1 клик/сек',         baseCost: 25,   growth: 1.15, apply: s => { s.autoPower += 1; } },
-    { id: 'megaClicker',  name: 'Мега-дрон',    icon: '🚀', desc: '+10 кликов/сек',      baseCost: 250,  growth: 1.15, apply: s => { s.autoPower += 10; } },
-    { id: 'quantumClick', name: 'Квантовый клик', icon: '⚛️', desc: '×2 к силе клика',  baseCost: 1000, growth: 2,    apply: s => { s.clickPower *= 2; } },
-    { id: 'turboDrones',  name: 'Турбо-дроны',  icon: '⚡', desc: '+100 кликов/сек',     baseCost: 5000, growth: 1.15, apply: s => { s.autoPower += 100; } },
+    { id: 'clickPower',   name: 'Сила кулака',   icon: '💪', desc: '+1 к удару',          baseCost: 10,   growth: 1.15, apply: s => { s.clickPower += 1; } },
+    { id: 'autoClicker',  name: 'Тренировка',    icon: '🏋️', desc: '+1 удар/сек',         baseCost: 25,   growth: 1.15, apply: s => { s.autoPower += 1; } },
+    { id: 'megaClicker',  name: 'Фанаты',        icon: '📣', desc: '+10 ударов/сек',      baseCost: 250,  growth: 1.15, apply: s => { s.autoPower += 10; } },
+    { id: 'quantumClick', name: 'Супер-удар',    icon: '💥', desc: '×2 к силе удара',     baseCost: 1000, growth: 2,    apply: s => { s.clickPower *= 2; } },
+    { id: 'turboDrones',  name: 'Ярость',        icon: '🔥', desc: '+100 ударов/сек',     baseCost: 5000, growth: 1.15, apply: s => { s.autoPower += 100; } },
   ];
 
-  let state = { score: 0, clickPower: 1, autoPower: 0, levels: {} };
+  let state = { score: 0, clickPower: 1, autoPower: 0, levels: {}, soundOn: true };
   upgradeDefs.forEach(u => state.levels[u.id] = 0);
 
   const scoreEl     = document.getElementById('score');
@@ -155,6 +160,73 @@
   const particlesEl = document.getElementById('particles');
   const upgradeListEl = document.getElementById('upgradeList');
   const resetEl     = document.getElementById('reset');
+  const soundToggleEl = document.getElementById('soundToggle');
+
+  // --- АУДИО СИНТЕЗАТОР ---
+  let audioCtx;
+  function initAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+  }
+
+  // Звук удара кулака (низкий, глухой)
+  function playClickSound() {
+    if (!state.soundOn) return;
+    initAudio();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.1);
+    gain.gain.setValueAtTime(0.8, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + 0.15);
+  }
+
+  // Звук покупки (тот самый TikTok Gold)
+  function playBuySound() {
+    if (!state.soundOn) return;
+    initAudio();
+    const now = audioCtx.currentTime;
+    
+    const osc1 = audioCtx.createOscillator();
+    const gain1 = audioCtx.createGain();
+    osc1.type = 'triangle';
+    osc1.frequency.setValueAtTime(1200, now);
+    gain1.gain.setValueAtTime(0.3, now);
+    gain1.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+    osc1.connect(gain1); gain1.connect(audioCtx.destination);
+    osc1.start(now); osc1.stop(now + 0.3);
+
+    const osc2 = audioCtx.createOscillator();
+    const gain2 = audioCtx.createGain();
+    osc2.type = 'sine';
+    osc2.frequency.setValueAtTime(1800, now + 0.1);
+    gain2.gain.setValueAtTime(0, now);
+    gain2.gain.setValueAtTime(0.3, now + 0.1);
+    gain2.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
+    osc2.connect(gain2); gain2.connect(audioCtx.destination);
+    osc2.start(now + 0.1); osc2.stop(now + 0.4);
+    
+    const osc3 = audioCtx.createOscillator();
+    const gain3 = audioCtx.createGain();
+    osc3.type = 'sine';
+    osc3.frequency.setValueAtTime(2400, now + 0.2);
+    gain3.gain.setValueAtTime(0, now);
+    gain3.gain.setValueAtTime(0.2, now + 0.2);
+    gain3.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+    osc3.connect(gain3); gain3.connect(audioCtx.destination);
+    osc3.start(now + 0.2); osc3.stop(now + 0.5);
+  }
+
+  soundToggleEl.addEventListener('click', () => {
+    state.soundOn = !state.soundOn;
+    soundToggleEl.textContent = state.soundOn ? '🔊' : '🔇';
+    if (state.soundOn) playClickSound();
+    save();
+  });
 
   const cost = u => Math.floor(u.baseCost * Math.pow(u.growth, state.levels[u.id]));
 
@@ -188,7 +260,7 @@
         </div>
         <div class="upgrade-cost">
           <div class="cost-value">${format(c)}</div>
-          <div class="cost-label">кристаллов</div>
+          <div class="cost-label">энергии</div>
         </div>`;
       el.addEventListener('click', () => buy(u));
       upgradeListEl.appendChild(el);
@@ -201,6 +273,7 @@
     state.score -= c;
     state.levels[u.id]++;
     u.apply(state);
+    playBuySound();
     render(); save();
   }
 
@@ -218,6 +291,7 @@
   function click(x, y) {
     state.score += state.clickPower;
     spawnFloat('+' + format(state.clickPower), x, y);
+    playClickSound();
     orbEl.classList.remove('clicked');
     void orbEl.offsetWidth;
     orbEl.classList.add('clicked');
@@ -245,6 +319,7 @@
       if (data) {
         const p = JSON.parse(data);
         state = { ...state, ...p, levels: { ...state.levels, ...(p.levels || {}) } };
+        soundToggleEl.textContent = state.soundOn ? '🔊' : '🔇';
       }
     } catch (e) {}
   }
