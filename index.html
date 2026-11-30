@@ -2,539 +2,124 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<meta name="theme-color" content="#1a0505" id="themeColor">
-<title>Эволюция Бравлеров</title>
+<title>Змейка</title>
 <style>
-  :root {
-    --bg1: #5e1a1a; --bg2: #3e1a1a; --bg3: #100505;
-    --orb1: #ff6b6b; --orb2: #e60000; --orb3: #8b0000; --orb4: #4a0000;
-    --glow: rgba(255, 0, 0, 0.6);
-    --accent: #ffd700;
-    --text-grad: linear-gradient(180deg, #fff 0%, #ffd700 100%);
-  }
-  
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-  html, body { height: 100%; overflow-x: hidden; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
-    background: radial-gradient(ellipse at 50% -20%, var(--bg1) 0%, transparent 50%),
-                radial-gradient(ellipse at 50% 120%, var(--bg2) 0%, transparent 60%),
-                var(--bg3);
-    color: #fff; min-height: 100vh;
-    user-select: none; -webkit-user-select: none;
-    display: flex; justify-content: center;
-    transition: background 0.8s ease;
-  }
-  .app { width: 100%; max-width: 480px; padding: 24px 20px 40px; display: flex; flex-direction: column; gap: 15px; min-height: 100vh; }
-
-  .shake { animation: shakeAnim 0.2s cubic-bezier(.36,.07,.19,.97) both; }
-  @keyframes shakeAnim {
-    10%, 90% { transform: translate3d(-2px, 0, 0); }
-    20%, 80% { transform: translate3d(4px, 0, 0); }
-    30%, 50%, 70% { transform: translate3d(-6px, 0, 0); }
-    40%, 60% { transform: translate3d(6px, 0, 0); }
-  }
-
-  .top { text-align: center; position: relative; }
-  .lvl-badge { 
-    display: inline-block; padding: 4px 12px; background: rgba(255,255,255,0.1); 
-    border-radius: 20px; font-size: 11px; font-weight: 800; margin-bottom: 6px;
-    color: var(--accent); border: 1px solid var(--accent);
-  }
-  .score {
-    font-size: 48px; font-weight: 800; letter-spacing: -1.5px; line-height: 1.05;
-    background: var(--text-grad); -webkit-background-clip: text; background-clip: text; 
-    -webkit-text-fill-color: transparent; font-variant-numeric: tabular-nums;
-  }
-  .per-sec { font-size: 14px; font-weight: 600; color: var(--accent); opacity: 0.8; margin-top: 4px; }
-  
-  /* ПРОГРЕСС БАР */
-  .progress-container {
-    width: 100%; height: 12px; background: rgba(0,0,0,0.5); border-radius: 10px;
-    margin-top: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);
-  }
-  .progress-bar {
-    height: 100%; background: var(--text-grad); width: 0%; 
-    transition: width 0.2s ease; box-shadow: 0 0 10px var(--glow);
-  }
-  .progress-text { font-size: 10px; color: #aaa; margin-top: 4px; font-weight: bold; }
-
-  .sound-toggle {
-    position: absolute; right: 0; top: 0; background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.2);
-    border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center;
-    font-size: 16px; cursor: pointer; color: #fff; transition: all .2s;
-  }
-
-  .stage { position: relative; height: 240px; display: flex; align-items: center; justify-content: center; margin: 5px 0; }
-  .glow {
-    position: absolute; width: 240px; height: 240px; border-radius: 50%;
-    background: radial-gradient(circle, var(--glow) 0%, transparent 70%);
-    filter: blur(20px); animation: glowPulse 2s ease-in-out infinite; pointer-events: none;
-    transition: background 0.8s ease;
-  }
-  @keyframes glowPulse { 0%,100% { transform: scale(1); opacity: .6; } 50% { transform: scale(1.15); opacity: 1; } }
-
-  .combo {
-    position: absolute; top: 0px; left: 50%; transform: translateX(-50%);
-    font-size: 24px; font-weight: 900; color: var(--accent); text-shadow: 0 0 15px #000;
-    opacity: 0; transition: opacity 0.2s, transform 0.1s; pointer-events: none; z-index: 10;
-  }
-  .combo.active { opacity: 1; transform: translateX(-50%) scale(1.1); }
-
-  .orb {
-    position: relative; width: 180px; height: 180px; border-radius: 50%; border: none;
-    cursor: pointer; touch-action: manipulation; z-index: 1; overflow: hidden;
-    background: radial-gradient(circle at 30% 25%, var(--orb1) 0%, var(--orb2) 40%, var(--orb3) 80%, var(--orb4) 100%);
-    box-shadow: 0 0 60px var(--glow), inset 0 0 40px rgba(255,255,255,.15);
-    transition: transform .05s ease-out, background 0.5s;
-    display: flex; align-items: center; justify-content: center; font-size: 80px;
-  }
-  .orb::before {
-    content: ''; position: absolute; inset: 0; border-radius: 50%;
-    background: conic-gradient(from 0deg, transparent 0%, rgba(255,255,255,.1) 25%, transparent 50%, rgba(255,255,255,.1) 75%, transparent 100%);
-    animation: spin 6s linear infinite; mix-blend-mode: overlay;
-  }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .orb:active { transform: scale(0.85) translateY(5px); box-shadow: 0 0 20px var(--glow); }
-  .orb.clicked { animation: clickPop .1s ease-out; }
-  @keyframes clickPop { 0% { transform: scale(.85); } 100% { transform: scale(1); } }
-
-  .golden-primo {
-    position: absolute; width: 70px; height: 70px; border-radius: 50%;
-    background: radial-gradient(circle at 30% 25%, #fff5cc 0%, var(--accent) 40%, #b8860b 100%);
-    box-shadow: 0 0 30px var(--accent), inset 0 0 10px #fff;
-    display: flex; align-items: center; justify-content: center; font-size: 35px;
-    cursor: pointer; z-index: 5; opacity: 0; transform: scale(0); transition: all 0.2s;
-    border: 3px solid #fff;
-  }
-  .golden-primo.active { opacity: 1; transform: scale(1); animation: goldPulse 0.8s infinite alternate; }
-  @keyframes goldPulse { from { box-shadow: 0 0 20px var(--accent); } to { box-shadow: 0 0 60px var(--accent), inset 0 0 20px #fff; } }
-
-  .particles { position: absolute; inset: 0; pointer-events: none; z-index: 2; overflow: hidden; }
-  .spark {
-    position: absolute; width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
-    box-shadow: 0 0 10px var(--accent); pointer-events: none;
-  }
-  .float-text {
-    position: absolute; color: var(--accent); font-weight: 900; font-size: 26px;
-    pointer-events: none; animation: floatUp .8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-    text-shadow: 0 2px 4px #000, 0 0 20px var(--glow); transform: translate(-50%, -50%); white-space: nowrap; z-index: 10;
-  }
-  .float-text.crit { font-size: 36px; color: #ff0000; text-shadow: 0 0 20px #fff; }
-  @keyframes floatUp {
-    0% { opacity: 1; transform: translate(-50%,-50%) scale(0.5); }
-    20% { transform: translate(-50%,-80%) scale(1.2); }
-    100% { opacity: 0; transform: translate(-50%,-150%) scale(1); }
-  }
-
-  /* ЭВОЛЮЦИЯ */
-  .evolve-panel {
-    display: none; background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(0,0,0,0.5));
-    border: 2px solid var(--accent); border-radius: 16px; padding: 12px; text-align: center;
-    animation: pulseEvolve 1.5s infinite; cursor: pointer; z-index: 20; margin-bottom: 5px;
-  }
-  .evolve-panel.active { display: block; }
-  @keyframes pulseEvolve { 0%, 100% { box-shadow: 0 0 10px var(--accent); } 50% { box-shadow: 0 0 30px var(--accent); } }
-  .evolve-title { color: var(--accent); font-weight: 900; font-size: 18px; letter-spacing: 2px; }
-
-  .shop {
-    background: rgba(0,0,0,0.4); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-    border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 20px; padding: 14px;
-    display: flex; flex-direction: column; gap: 8px;
-  }
-  .shop-header {
-    display: flex; justify-content: space-between; align-items: center;
-    font-size: 11px; font-weight: 700; letter-spacing: 2px; color: var(--accent); padding: 0 4px;
-  }
-  .reset { background: none; border: 1px solid rgba(255, 0, 0, 0.5); color: #ff4444; border-radius: 8px; padding: 4px 10px; font-size: 12px; cursor: pointer; }
-
-  .upgrade-list { display: flex; flex-direction: column; gap: 6px; }
-  .upgrade {
-    display: flex; align-items: center; gap: 10px; cursor: pointer; transition: all .2s;
-    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 12px; padding: 10px 12px;
-  }
-  .upgrade.affordable { border-color: rgba(74,222,128,.5); background: rgba(74,222,128,0.1); }
-  .upgrade.locked { opacity: .5; cursor: not-allowed; }
-  .upgrade-icon { font-size: 20px; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,0.3); border-radius: 10px; flex-shrink: 0; }
-  .upgrade-info { flex: 1; min-width: 0; }
-  .upgrade-name { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
-  .upgrade-level { font-size: 9px; color: var(--accent); margin-left: 4px; }
-  .upgrade-desc { font-size: 10px; color: #ccc; }
-  .upgrade-cost { display: flex; flex-direction: column; align-items: flex-end; flex-shrink: 0; }
-  .cost-value { font-size: 13px; font-weight: 700; color: var(--accent); }
-  .upgrade.affordable .cost-value { color: #4ade80; }
+  body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;
+       justify-content:center;background:#111;color:#eee;font-family:system-ui,sans-serif;gap:12px}
+  canvas{background:#1b1b1b;border-radius:12px;box-shadow:0 0 0 2px #333}
+  #hud{font-size:18px;letter-spacing:1px}
+  #over{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;
+        justify-content:center;background:rgba(0,0,0,.75);gap:12px}
+  #over.show{display:flex}
+  button{padding:10px 20px;border-radius:8px;border:0;background:#4ade80;color:#111;
+         font-weight:700;cursor:pointer}
 </style>
 </head>
 <body>
-  <div class="app" id="app">
-    <header class="top">
-      <div class="lvl-badge" id="lvlBadge">УРОВЕНЬ 1</div>
-      <div class="score" id="score">0</div>
-      <div class="per-sec" id="perSec">+0 / сек</div>
-      <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
-      <div class="progress-text" id="progressText">До эволюции: 10K</div>
-      <button class="sound-toggle" id="soundToggle">🔊</button>
-    </header>
-
-    <div class="evolve-panel" id="evolvePanel">
-      <div class="evolve-title" id="evolveTitle">ЭВОЛЮЦИЯ В ГАСА! 🎈</div>
-      <div style="font-size: 11px; margin-top: 4px; color: #ccc;">Нажми, чтобы получить новый стиль и x5 урона</div>
-    </div>
-
-    <div class="stage" id="stage">
-      <div class="combo" id="comboDisplay">x1.0</div>
-      <div class="glow"></div>
-      <button class="orb" id="orb" aria-label="Клик">🥊</button>
-      <div class="golden-primo" id="goldenPrimo">👑</div>
-      <div class="particles" id="particles"></div>
-    </div>
-
-    <section class="shop">
-      <div class="shop-header">
-        <span>УЛУЧШЕНИЯ</span>
-        <button class="reset" id="reset">Сброс</button>
-      </div>
-      <div class="upgrade-list" id="upgradeList"></div>
-    </section>
-  </div>
-
+<div id="hud">Счёт: <span id="score">0</span></div>
+<canvas id="game" width="400" height="400"></canvas>
+<div id="over">
+  <div style="font-size:28px">Игра окончена</div>
+  <div>Счёт: <span id="final">0</span></div>
+  <button id="restart">Играть снова</button>
+</div>
 <script>
-  const SAVE_KEY = 'brawler-clicker-v3';
+const c = document.getElementById('game');
+const ctx = c.getContext('2d');
+const CELL = 20, COLS = 20, ROWS = 20;
+const scoreEl = document.getElementById('score');
+const finalEl = document.getElementById('final');
+const overEl  = document.getElementById('over');
 
-  // --- ДАННЫЕ УРОВНЕЙ ---
-  const levels = [
-    { name: 'ЭЛЬ ПРИМО', icon: '🥊', target: 10000, mult: 1, 
-      colors: { bg1: '#5e1a1a', bg2: '#3e1a1a', bg3: '#100505', orb1: '#ff6b6b', orb2: '#e60000', orb3: '#8b0000', orb4: '#4a0000', glow: 'rgba(255,0,0,0.6)', accent: '#ffd700' } },
-    { name: 'ГАС', icon: '🎈', target: 50000, mult: 5, 
-      colors: { bg1: '#1a5e5e', bg2: '#1a3e5e', bg3: '#051010', orb1: '#6bffff', orb2: '#00e6e6', orb3: '#008b8b', orb4: '#004a4a', glow: 'rgba(0,255,255,0.6)', accent: '#00ffff' } },
-    { name: 'ГРИФФ', icon: '🪙', target: 250000, mult: 20, 
-      colors: { bg1: '#3a5e1a', bg2: '#5e5e1a', bg3: '#101505', orb1: '#b3ff6b', orb2: '#39ff14', orb3: '#1a8b00', orb4: '#0a4a00', glow: 'rgba(57,255,20,0.6)', accent: '#39ff14' } },
-    { name: 'МОРТИС', icon: '🦇', target: 1000000, mult: 100, 
-      colors: { bg1: '#3e1a5e', bg2: '#2a1a3e', bg3: '#0a0510', orb1: '#d46bff', orb2: '#a600e6', orb3: '#5e008b', orb4: '#2e004a', glow: 'rgba(166,0,230,0.6)', accent: '#d46bff' } },
-    { name: 'ЛЕОН', icon: '🦎', target: 5000000, mult: 500, 
-      colors: { bg1: '#1a5e3e', bg2: '#0a3e1a', bg3: '#05100a', orb1: '#6bffb3', orb2: '#00e67a', orb3: '#008b4a', orb4: '#004a2e', glow: 'rgba(0,230,122,0.6)', accent: '#00e67a' } }
-  ];
+let snake, dir, queue, food, score, timer, speed;
 
-  const upgradeDefs = [
-    { id: 'clickPower',   name: 'Сила клика',   icon: '💪', desc: '+1 к удару',          baseCost: 10,   growth: 1.15 },
-    { id: 'autoClicker',  name: 'Тренировка',    icon: '🏋️', desc: '+1 удар/сек',         baseCost: 25,   growth: 1.15 },
-    { id: 'megaClicker',  name: 'Фанаты',        icon: '📣', desc: '+10 ударов/сек',      baseCost: 250,  growth: 1.15 },
-    { id: 'quantumClick', name: 'Супер-удар',    icon: '💥', desc: '×2 к силе удара',     baseCost: 1000, growth: 2 },
-    { id: 'turboDrones',  name: 'Ярость',        icon: '🔥', desc: '+100 ударов/сек',     baseCost: 5000, growth: 1.15 },
-  ];
+function reset(){
+  snake = [{x:9,y:10},{x:8,y:10},{x:7,y:10}];
+  dir = {x:1,y:0};
+  queue = [];
+  score = 0;
+  speed = 140;
+  scoreEl.textContent = 0;
+  overEl.classList.remove('show');
+  placeFood();
+  clearInterval(timer);
+  timer = setInterval(tick, speed);
+  draw();
+}
 
-  let state = { 
-    score: 0, clickPower: 1, autoPower: 0, levels: {}, soundOn: true, currentLevel: 0 
-  };
-  upgradeDefs.forEach(u => state.levels[u.id] = 0);
+function placeFood(){
+  const free = [];
+  for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++)
+    if(!snake.some(s=>s.x===x&&s.y===y)) free.push({x,y});
+  if(!free.length) return; // победа, поле заполнено
+  food = free[Math.floor(Math.random()*free.length)];
+}
 
-  let combo = 1.0;
-  let comboTimer = null;
-
-  // DOM
-  const appEl = document.getElementById('app');
-  const scoreEl = document.getElementById('score');
-  const perSecEl = document.getElementById('perSec');
-  const orbEl = document.getElementById('orb');
-  const particlesEl = document.getElementById('particles');
-  const upgradeListEl = document.getElementById('upgradeList');
-  const comboDisplay = document.getElementById('comboDisplay');
-  const goldenPrimoEl = document.getElementById('goldenPrimo');
-  const soundToggleEl = document.getElementById('soundToggle');
-  
-  const lvlBadge = document.getElementById('lvlBadge');
-  const progressBar = document.getElementById('progressBar');
-  const progressText = document.getElementById('progressText');
-  const evolvePanel = document.getElementById('evolvePanel');
-  const evolveTitle = document.getElementById('evolveTitle');
-
-  // --- АУДИО ---
-  let audioCtx;
-  function initAudio() {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
+function tick(){
+  if(queue.length){
+    const nd = queue.shift();
+    if(nd.x !== -dir.x || nd.y !== -dir.y) dir = nd; // нельзя развернуться на 180°
   }
+  const head = {x: snake[0].x + dir.x, y: snake[0].y + dir.y};
 
-  function playClickSound(isCrit = false) {
-    if (!state.soundOn) return;
-    initAudio();
-    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-    const lvl = state.currentLevel;
-    const now = audioCtx.currentTime;
+  if(head.x<0 || head.x>=COLS || head.y<0 || head.y>=ROWS) return gameOver();
 
-    if (lvl === 0) { // Эль Примо - Удар
-      osc.type = isCrit ? 'sawtooth' : 'sine'; osc.frequency.setValueAtTime(isCrit ? 300 : 150, now);
-      osc.frequency.exponentialRampToValueAtTime(40, now + 0.1); gain.gain.setValueAtTime(0.8, now);
-    } else if (lvl === 1) { // Гас - Пузырь
-      osc.type = 'triangle'; osc.frequency.setValueAtTime(400, now);
-      osc.frequency.exponentialRampToValueAtTime(800, now + 0.1); gain.gain.setValueAtTime(0.5, now);
-    } else if (lvl === 2) { // Грифф - Монеты
-      osc.type = 'square'; osc.frequency.setValueAtTime(1200, now);
-      osc.frequency.exponentialRampToValueAtTime(2000, now + 0.1); gain.gain.setValueAtTime(0.3, now);
-    } else if (lvl === 3) { // Мортис - Вампир
-      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(100, now);
-      osc.frequency.exponentialRampToValueAtTime(30, now + 0.2); gain.gain.setValueAtTime(0.9, now);
-    } else { // Леон - Лазер
-      osc.type = 'sine'; osc.frequency.setValueAtTime(2000, now);
-      osc.frequency.exponentialRampToValueAtTime(100, now + 0.15); gain.gain.setValueAtTime(0.6, now);
-    }
+  const willEat = head.x===food.x && head.y===food.y;
+  const body = willEat ? snake : snake.slice(0,-1); // хвост уйдёт — не считаем
+  if(body.some(s=>s.x===head.x && s.y===head.y)) return gameOver();
 
-    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
-    osc.connect(gain); gain.connect(audioCtx.destination);
-    osc.start(); osc.stop(now + 0.2);
+  snake.unshift(head);
+  if(willEat){
+    score++;
+    scoreEl.textContent = score;
+    if(speed > 60){ speed -= 4; clearInterval(timer); timer = setInterval(tick, speed); }
+    placeFood();
+  } else {
+    snake.pop();
   }
+  draw();
+}
 
-  function playBuySound() {
-    if (!state.soundOn) return;
-    initAudio();
-    const now = audioCtx.currentTime;
-    const osc1 = audioCtx.createOscillator(), gain1 = audioCtx.createGain();
-    osc1.type = 'triangle'; osc1.frequency.setValueAtTime(1200, now);
-    gain1.gain.setValueAtTime(0.3, now); gain1.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
-    osc1.connect(gain1); gain1.connect(audioCtx.destination); osc1.start(now); osc1.stop(now + 0.3);
+function gameOver(){
+  clearInterval(timer);
+  finalEl.textContent = score;
+  overEl.classList.add('show');
+}
 
-    const osc2 = audioCtx.createOscillator(), gain2 = audioCtx.createGain();
-    osc2.type = 'sine'; osc2.frequency.setValueAtTime(1800, now + 0.1);
-    gain2.gain.setValueAtTime(0, now); gain2.gain.setValueAtTime(0.3, now + 0.1); gain2.gain.exponentialRampToValueAtTime(0.01, now + 0.4);
-    osc2.connect(gain2); gain2.connect(audioCtx.destination); osc2.start(now + 0.1); osc2.stop(now + 0.4);
-  }
-
-  function playEvolveSound() {
-    if (!state.soundOn) return;
-    initAudio();
-    const now = audioCtx.currentTime;
-    [300, 400, 500, 600, 800, 1000].forEach((freq, i) => {
-      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-      osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, now + i * 0.08);
-      gain.gain.setValueAtTime(0.3, now + i * 0.08); gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.08 + 0.3);
-      osc.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(now + i * 0.08); osc.stop(now + i * 0.08 + 0.3);
-    });
-  }
-
-  // --- ЛОГИКА ---
-  const cost = u => Math.floor(u.baseCost * Math.pow(u.growth, state.levels[u.id]) * Math.pow(5, state.currentLevel));
-  const totalMultiplier = () => levels[state.currentLevel].mult;
-
-  function format(n) {
-    n = Math.floor(n);
-    if (n < 1000) return n.toString();
-    const units = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi'];
-    let i = 0;
-    while (n >= 1000 && i < units.length - 1) { n /= 1000; i++; }
-    return n.toFixed(n < 10 ? 2 : n < 100 ? 1 : 0) + units[i];
-  }
-
-  function updateTheme() {
-    const lvlData = levels[state.currentLevel];
-    const root = document.documentElement;
-    root.style.setProperty('--bg1', lvlData.colors.bg1);
-    root.style.setProperty('--bg2', lvlData.colors.bg2);
-    root.style.setProperty('--bg3', lvlData.colors.bg3);
-    root.style.setProperty('--orb1', lvlData.colors.orb1);
-    root.style.setProperty('--orb2', lvlData.colors.orb2);
-    root.style.setProperty('--orb3', lvlData.colors.orb3);
-    root.style.setProperty('--orb4', lvlData.colors.orb4);
-    root.style.setProperty('--glow', lvlData.colors.glow);
-    root.style.setProperty('--accent', lvlData.colors.accent);
-    root.style.setProperty('--text-grad', `linear-gradient(180deg, #fff 0%, ${lvlData.colors.accent} 100%)`);
-    
-    document.getElementById('themeColor').setAttribute('content', lvlData.colors.bg3);
-    orbEl.textContent = lvlData.icon;
-    lvlBadge.textContent = `УРОВЕНЬ ${state.currentLevel + 1}: ${lvlData.name}`;
-    document.title = `Кликер: ${lvlData.name}`;
-  }
-
-  function render() {
-    const lvlData = levels[state.currentLevel];
-    scoreEl.textContent = format(state.score);
-    perSecEl.textContent = '+' + format(state.autoPower * totalMultiplier()) + ' / сек';
-    
-    // Прогресс
-    const progress = Math.min(100, (state.score / lvlData.target) * 100);
-    progressBar.style.width = progress + '%';
-    progressText.textContent = `До эволюции: ${format(lvlData.target - state.score)}`;
-    
-    if (state.score >= lvlData.target && state.currentLevel < levels.length - 1) {
-      evolvePanel.classList.add('active');
-      const nextLvl = levels[state.currentLevel + 1];
-      evolveTitle.textContent = `ЭВОЛЮЦИЯ В ${nextLvl.name}! ${nextLvl.icon}`;
-    } else {
-      evolvePanel.classList.remove('active');
-    }
-
-    renderShop();
-  }
-
-  function renderShop() {
-    upgradeListEl.innerHTML = '';
-    upgradeDefs.forEach(u => {
-      const c = cost(u);
-      const affordable = state.score >= c;
-      const el = document.createElement('div');
-      el.className = 'upgrade ' + (affordable ? 'affordable' : 'locked');
-      el.innerHTML = `
-        <div class="upgrade-icon">${u.icon}</div>
-        <div class="upgrade-info">
-          <div class="upgrade-name">${u.name}<span class="upgrade-level">ур. ${state.levels[u.id]}</span></div>
-          <div class="upgrade-desc">${u.desc}</div>
-        </div>
-        <div class="upgrade-cost">
-          <div class="cost-value">${format(c)}</div>
-        </div>`;
-      el.addEventListener('click', () => buy(u));
-      upgradeListEl.appendChild(el);
-    });
-  }
-
-  function buy(u) {
-    const c = cost(u);
-    if (state.score < c) return;
-    state.score -= c;
-    state.levels[u.id]++;
-    
-    if (u.id === 'clickPower') state.clickPower += 1 * totalMultiplier();
-    if (u.id === 'autoClicker') state.autoPower += 1 * totalMultiplier();
-    if (u.id === 'megaClicker') state.autoPower += 10 * totalMultiplier();
-    if (u.id === 'quantumClick') state.clickPower *= 2;
-    if (u.id === 'turboDrones') state.autoPower += 100 * totalMultiplier();
-
-    playBuySound();
-    render(); save();
-  }
-
-  function evolve() {
-    if (state.score < levels[state.currentLevel].target || state.currentLevel >= levels.length - 1) return;
-    
-    state.currentLevel++;
-    state.score = 0; // Сброс энергии
-    state.clickPower = 1;
-    state.autoPower = 0;
-    upgradeDefs.forEach(u => state.levels[u.id] = 0);
-    
-    updateTheme();
-    playEvolveSound();
-    spawnFloat('НОВЫЙ УРОВЕНЬ!', window.innerWidth/2, window.innerHeight/2, true);
-    render(); save();
-  }
-  evolvePanel.addEventListener('click', evolve);
-
-  // --- ЭФФЕКТЫ ---
-  function spawnFloat(text, x, y, isCrit) {
-    const rect = particlesEl.getBoundingClientRect();
-    const el = document.createElement('div');
-    el.className = 'float-text' + (isCrit ? ' crit' : '');
-    el.textContent = text;
-    el.style.left = (x - rect.left) + 'px';
-    el.style.top  = (y - rect.top)  + 'px';
-    particlesEl.appendChild(el);
-    setTimeout(() => el.remove(), 800);
-  }
-
-  function spawnSparks(x, y, count) {
-    const rect = particlesEl.getBoundingClientRect();
-    const cx = x - rect.left; const cy = y - rect.top;
-    for(let i=0; i<count; i++) {
-      const spark = document.createElement('div');
-      spark.className = 'spark';
-      spark.style.left = cx + 'px'; spark.style.top = cy + 'px';
-      particlesEl.appendChild(spark);
-      const angle = Math.random() * Math.PI * 2;
-      const distance = 30 + Math.random() * 60;
-      spark.animate([
-        { transform: 'translate(0, 0) scale(1)', opacity: 1 },
-        { transform: `translate(${Math.cos(angle)*distance}px, ${Math.sin(angle)*distance}px) scale(0)`, opacity: 0 }
-      ], { duration: 400 + Math.random() * 300, easing: 'cubic-bezier(0, .9, .57, 1)' }).onfinish = () => spark.remove();
-    }
-  }
-
-  function shakeScreen() {
-    appEl.classList.remove('shake'); void appEl.offsetWidth; appEl.classList.add('shake');
-  }
-
-  // --- КЛИКИ ---
-  function handleMainClick(x, y) {
-    combo = Math.min(10, combo + 0.2);
-    if(combo > 1) { comboDisplay.textContent = 'x' + combo.toFixed(1); comboDisplay.classList.add('active'); }
-    clearTimeout(comboTimer);
-    comboTimer = setTimeout(() => { combo = 1.0; comboDisplay.classList.remove('active'); }, 1500);
-
-    const isCrit = Math.random() < 0.15;
-    const damage = state.clickPower * totalMultiplier() * combo * (isCrit ? 10 : 1);
-    state.score += damage;
-
-    if (isCrit) { spawnFloat('КРИТ! +' + format(damage), x, y, true); spawnSparks(x, y, 20); shakeScreen(); playClickSound(true); }
-    else { spawnFloat('+' + format(damage), x, y, false); spawnSparks(x, y, 5); playClickSound(false); }
-
-    orbEl.classList.remove('clicked'); void orbEl.offsetWidth; orbEl.classList.add('clicked');
-    render(); save();
-  }
-
-  orbEl.addEventListener('pointerdown', e => { e.preventDefault(); handleMainClick(e.clientX, e.clientY); });
-
-  // --- ЗОЛОТОЙ БОНУС ---
-  function spawnGolden() {
-    if (document.hasFocus() === false || goldenPrimoEl.classList.contains('active')) return;
-    goldenPrimoEl.style.left = `${10 + Math.random() * 80}%`;
-    goldenPrimoEl.style.top = `${10 + Math.random() * 80}%`;
-    // Вражеский икон зависит от уровня
-    goldenPrimoEl.textContent = state.currentLevel === 0 ? '👑' : state.currentLevel === 1 ? '🎁' : state.currentLevel === 2 ? '💰' : state.currentLevel === 3 ? '⚰️' : '☠️';
-    goldenPrimoEl.classList.add('active');
-    setTimeout(() => goldenPrimoEl.classList.remove('active'), 3000);
-    setTimeout(spawnGolden, 15000 + Math.random() * 15000);
-  }
-  setTimeout(spawnGolden, 8000);
-
-  goldenPrimoEl.addEventListener('pointerdown', e => {
-    e.stopPropagation();
-    if (!goldenPrimoEl.classList.contains('active')) return;
-    const reward = (state.clickPower * totalMultiplier() * 50) + (state.autoPower * 30);
-    state.score += reward;
-    goldenPrimoEl.classList.remove('active');
-    playEvolveSound();
-    spawnFloat('ДЖЕКПОТ! +' + format(reward), e.clientX, e.clientY, true);
-    spawnSparks(e.clientX, e.clientY, 50);
-    shakeScreen();
-    render(); save();
+function draw(){
+  ctx.clearRect(0,0,400,400);
+  ctx.fillStyle = '#f87171';
+  roundRect(food.x*CELL+2, food.y*CELL+2, CELL-4, CELL-4, 4);
+  snake.forEach((s,i)=>{
+    ctx.fillStyle = i===0 ? '#4ade80' : '#22c55e';
+    roundRect(s.x*CELL+1, s.y*CELL+1, CELL-2, CELL-2, 4);
   });
+}
 
-  // --- ЦИКЛЫ ---
-  setInterval(() => {
-    if (state.autoPower > 0) {
-      state.score += (state.autoPower * totalMultiplier()) / 10;
-      render();
-    }
-  }, 100);
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+  ctx.fill();
+}
 
-  function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
-  function load() {
-    try {
-      const data = localStorage.getItem(SAVE_KEY);
-      if (data) {
-        const p = JSON.parse(data);
-        state = { ...state, ...p, levels: { ...state.levels, ...(p.levels || {}) } };
-        soundToggleEl.textContent = state.soundOn ? '🔊' : '🔇';
-        updateTheme();
-      }
-    } catch (e) {}
-  }
+document.addEventListener('keydown', e=>{
+  const k = e.key.toLowerCase();
+  if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
+  let nd = null;
+  if(k==='arrowup'    || k==='w' || k==='ц') nd={x:0,y:-1};
+  if(k==='arrowdown'  || k==='s' || k==='ы') nd={x:0,y:1};
+  if(k==='arrowleft'  || k==='a' || k==='ф') nd={x:-1,y:0};
+  if(k==='arrowright' || k==='d' || k==='в') nd={x:1,y:0};
+  if(nd && queue.length < 2) queue.push(nd);
+});
 
-  document.getElementById('reset').addEventListener('click', () => {
-    if (confirm('Сбросить ВЕСЬ прогресс, включая уровни?')) { localStorage.removeItem(SAVE_KEY); location.reload(); }
-  });
-
-  soundToggleEl.addEventListener('click', () => {
-    state.soundOn = !state.soundOn;
-    soundToggleEl.textContent = state.soundOn ? '🔊' : '🔇';
-    if (state.soundOn) playClickSound();
-    save();
-  });
-
-  setInterval(save, 5000);
-  load();
-  render();
+document.getElementById('restart').addEventListener('click', reset);
+reset();
 </script>
 </body>
 </html>
